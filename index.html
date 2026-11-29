@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sportify — Music for everyone</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#000000">
     <script src="script.js" defer></script>
 </head>
 <body>
@@ -33,6 +35,10 @@
                     <span class="nav-icon">📚</span>
                     Your Library
                 </a>
+                <a href="#" class="nav-item" data-section="liked">
+                    <span class="nav-icon">❤</span>
+                    Liked Songs
+                </a>
             </div>
 
             <div class="nav-section">
@@ -43,7 +49,7 @@
                 </a>
             </div>
 
-            <div class="install-banner" id="installBanner">
+            <div class="install-banner" id="installBanner" style="display:none;">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path d="M5 12h14M12 5l7 7-7 7" />
                 </svg>
@@ -56,7 +62,7 @@
             <header class="top-bar">
                 <h1 id="sectionTitle">Home</h1>
                 <div class="user-controls">
-                    <button class="btn btn-secondary">Premium</button>
+                    <button class="btn btn-secondary" id="premiumBtn">Premium</button>
                     <button class="btn btn-primary" id="loginBtn">Log in</button>
                     <div class="profile" id="profile" style="display:none;">
                         <img src="" alt="Profile" class="profile-img">
@@ -72,7 +78,7 @@
                         <p>Your daily mix, fresh every day.</p>
                     </div>
                     <div class="hero-actions">
-                        <button class="btn btn-outline">Shuffle play</button>
+                        <button class="btn btn-outline" onclick="playMix('Daily Mix 1')">Shuffle play</button>
                         <button class="btn btn-play">▶</button>
                     </div>
                 </div>
@@ -134,6 +140,17 @@
                 <div class="playlist-list" id="playlistList"></div>
             </section>
 
+            <section class="content-section" id="liked-section" style="display:none;">
+                <div class="library-header">
+                    <h2>Liked Songs</h2>
+                    <button class="btn btn-outline" onclick="showLibrary()">← Back to library</button>
+                </div>
+                <div class="track-grid" id="likedGrid"></div>
+                <div id="likedEmpty" style="display:none; text-align:center; color:var(--text-gray); padding:40px;">
+                    <p>No liked songs yet.</p>
+                </div>
+            </section>
+
             <section class="content-section" id="create-playlist-section" style="display:none;">
                 <div class="library-header">
                     <h2>Create playlist</h2>
@@ -144,6 +161,14 @@
                     <textarea id="playlistDesc" placeholder="Description (optional)"></textarea>
                     <button class="btn btn-primary" onclick="createPlaylist()">Create</button>
                 </div>
+            </section>
+
+            <section class="content-section" id="album-section" style="display:none;">
+                <div class="library-header">
+                    <h2 id="albumTitle">Album</h2>
+                    <button class="btn btn-outline" onclick="showLibrary()">← Back</button>
+                </div>
+                <div class="album-detail" id="albumDetail"></div>
             </section>
         </main>
 
@@ -158,38 +183,43 @@
             </div>
             <div class="player-center">
                 <div class="progress-container">
-                    <div class="progress-bar" id="progressBar"></div>
+                    <div class="progress-bar" id="progressBarTrack"></div>
                     <div class="progress-time">
                         <span id="currentTime">0:00</span>
-                        <span id="durationTime">0:00</span>
+                        <span id="durationTime">3:00</span>
                     </div>
                 </div>
                 <div class="player-controls">
+                    <button class="ctrl-btn" id="shuffleBtn">🔀</button>
                     <button class="ctrl-btn" id="prevBtn">⏮</button>
                     <button class="ctrl-btn play-btn" id="playPauseBtn">▶</button>
                     <button class="ctrl-btn" id="nextBtn">⏭</button>
+                    <button class="ctrl-btn" id="repeatBtn">🔁</button>
                 </div>
             </div>
             <div class="player-right">
-                <button class="ctrl-btn" id="likeBtn">❤</button>
+                <button class="ctrl-btn liked-btn" id="playerLikeBtn">♡</button>
                 <div class="volume-control">
                     <button class="ctrl-btn" id="volumeBtn">🔊</button>
                     <input type="range" id="volumeSlider" min="0" max="100" value="70">
                 </div>
+                <button class="ctrl-btn" id="queueBtn">📋</button>
             </div>
         </div>
 
         <!-- Queue panel -->
+        <div class="overlay" id="overlay" style="display:none;" onclick="closeQueue()"></div>
         <div class="queue-panel" id="queuePanel" style="display:none;">
             <div class="queue-header">
                 <h3>Queue</h3>
-                <button class="btn btn-secondary" onclick="toggleQueue()">Close</button>
+                <button class="btn btn-secondary" onclick="closeQueue()">Close</button>
+                <span id="queueCount">0 tracks</span>
             </div>
             <div class="queue-list" id="queueList"></div>
+            <div id="queueEmpty" style="display:none; text-align:center; color:var(--text-gray); padding:40px;">
+                <p>Queue is empty.</p>
+            </div>
         </div>
-
-        <!-- Overlay for queue -->
-        <div class="overlay" id="overlay" style="display:none;" onclick="toggleQueue()"></div>
     </div>
 </body>
 </html>
